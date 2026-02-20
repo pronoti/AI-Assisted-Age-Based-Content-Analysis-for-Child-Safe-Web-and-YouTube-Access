@@ -1,4 +1,4 @@
-# Content Safety Analyzer POC
+# AI-Based Social Content Safety Analyzer
 
 A web-based decision-support application that analyzes YouTube videos and web pages for age-appropriate content using AI/ML techniques.
 
