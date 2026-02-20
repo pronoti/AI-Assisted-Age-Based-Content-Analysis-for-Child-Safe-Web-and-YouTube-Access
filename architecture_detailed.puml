@@ -1,0 +1,134 @@
+@startuml Kids_Safety_Detailed_Architecture
+
+' Academic Research Paper Style - Detailed Component View
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam linetype ortho
+
+title Figure 2: Detailed Component Architecture and Data Flow
+
+' ==================== INPUT LAYER ====================
+
+package "Layer 1: Data Acquisition" <<Rectangle>> #E8F4F8 {
+  
+  component [Video Corpus\nV = {v₁, v₂, ..., vₙ}] as corpus
+  
+  component [Feature Extractor] as FE {
+    **Input:** vᵢ = (id, title, desc, transcript)
+    **Output:** tᵢ = concatenate(title, desc, transcript)
+    **Constraint:** |tᵢ| ≤ 512 tokens
+  }
+}
+
+' ==================== PROCESSING LAYER ====================
+
+package "Layer 2: Classification Pipeline" <<Rectangle>> #FFF4E6 {
+  
+  ' Tokenization
+  component [BERT Tokenizer] as tokenizer {
+    **Function:** τ(tᵢ) → xᵢ
+    **Output:** xᵢ ∈ ℝᵈˣˡ
+    where d=768, l≤512
+  }
+  
+  ' Neural Network
+  component [toxic-bert Model] as model #FFEBEE {
+    **Architecture:** BERT-base
+    **Parameters:** θ ∈ ℝ¹¹⁰ᴹ
+    **Function:** f(xᵢ; θ) → sᵢ
+    **Output:** sᵢ = [s₁, s₂, ..., s₆]
+    where sⱼ ∈ [0,1]
+  }
+  
+  note right of model
+    **Categories (j=1..6):**
+    1. toxic
+    2. obscene
+    3. insult
+    4. threat
+    5. identity_hate
+    6. severe_toxic
+  end note
+  
+  ' Risk Aggregation
+  component [Risk Aggregator] as aggregator {
+    **Function:** R(sᵢ) = max(s₁, s₂, ..., s₆)
+    **Output:** Rᵢ ∈ [0,1]
+    **Primary:** cᵢ = argmax(sⱼ)
+  }
+  
+  ' Age-Based Classifier
+  component [Age-Based Classifier] as age_classifier {
+    **Decision Function:**
+    δ(Rᵢ, aₖ) = {
+      Not Allowed, if Rᵢ ≥ Tₖ
+      Allowed,     if Rᵢ < Tₖ
+    }
+    
+    **Thresholds:**
+    T₁ = 0.2 (ages 2-5)
+    T₂ = 0.3 (ages 6-8)
+    T₃ = 0.4 (ages 9-12)
+  }
+}
+
+' ==================== OUTPUT LAYER ====================
+
+package "Layer 3: Report Generation" <<Rectangle>> #E8F5E9 {
+  
+  component [Result Aggregator] as result_agg {
+    **For each video vᵢ:**
+    Generate tuple (vᵢ, aₖ, Rᵢ, δᵢₖ, cᵢ)
+    for k ∈ {1,2,3}
+  }
+  
+  database [Output Dataset\nD = {(vᵢ, aₖ, Rᵢ, δᵢₖ, cᵢ)}] as output {
+    **Size:** |D| = n × 3
+    **Format:** CSV
+  }
+}
+
+' ==================== DATA FLOW ====================
+
+corpus -down-> FE : "Raw video data"
+FE -down-> tokenizer : "Text tᵢ"
+tokenizer -down-> model : "Embeddings xᵢ"
+model -down-> aggregator : "Scores sᵢ"
+aggregator -down-> age_classifier : "Risk Rᵢ,\nCategory cᵢ"
+age_classifier -down-> result_agg : "Decisions δᵢₖ"
+result_agg -down-> output : "Final results"
+
+' ==================== MATHEMATICAL NOTATION ====================
+
+note bottom of output
+  **Notation Summary:**
+  • V: Video corpus, |V| = n
+  • vᵢ: Individual video
+  • tᵢ: Extracted text
+  • xᵢ: Token embeddings
+  • sᵢ: Category scores
+  • Rᵢ: Aggregated risk score
+  • cᵢ: Primary category
+  • aₖ: Age group k
+  • Tₖ: Threshold for age group k
+  • δᵢₖ: Decision for video i, age k
+end note
+
+' ==================== PERFORMANCE METRICS ====================
+
+note top of "Layer 2: Classification Pipeline"
+  **Computational Complexity:**
+  • Tokenization: O(l)
+  • BERT Inference: O(l² × d)
+  • Aggregation: O(c) where c=6
+  • Total per video: O(l² × d)
+  
+  **Empirical Performance:**
+  • Latency: 0.15s per video
+  • Throughput: 6.67 videos/s
+  • Memory: 2GB (model + runtime)
+end note
+
+@enduml

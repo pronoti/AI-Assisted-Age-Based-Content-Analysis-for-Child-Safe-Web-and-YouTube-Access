@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Safety Analyzer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; margin-bottom: 30px; }
+        .input-group { margin-bottom: 20px; }
+        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+        button { background: #007bff; color: white; padding: 12px 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .results { margin-top: 30px; display: none; }
+        .section { margin-bottom: 25px; padding: 15px; background: #f9f9f9; border-radius: 4px; }
+        .section h3 { margin-bottom: 10px; color: #555; }
+        .recommendation { padding: 10px; margin: 8px 0; border-radius: 4px; }
+        .allow { background: #d4edda; border-left: 4px solid #28a745; }
+        .warn { background: #fff3cd; border-left: 4px solid #ffc107; }
+        .block { background: #f8d7da; border-left: 4px solid #dc3545; }
+        .error { color: #dc3545; padding: 15px; background: #f8d7da; border-radius: 4px; margin-top: 20px; }
+        .loading { text-align: center; padding: 20px; color: #666; }
+        .score { font-weight: bold; color: #007bff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Content Safety Analyzer</h1>
+        <p style="margin-bottom: 20px; color: #666;">Analyze YouTube videos or web pages for age-appropriate content</p>
+        
+        <div class="input-group">
+            <input type="text" id="urlInput" placeholder="Enter YouTube URL or webpage URL" />
+        </div>
+        <button onclick="analyzeContent()" id="analyzeBtn">Analyze Content</button>
+        
+        <div id="loading" class="loading" style="display: none;">
+            Analyzing content... This may take a moment.
+        </div>
+        
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div id="results" class="results">
+            <div class="section">
+                <h3>📄 Content Information</h3>
+                <p><strong>Title:</strong> <span id="contentTitle"></span></p>
+                <p><strong>Type:</strong> <span id="contentType"></span></p>
+            </div>
+            
+            <div class="section">
+                <h3>🔍 Classification Results</h3>
+                <p><strong>Primary Category:</strong> <span id="primaryCategory"></span></p>
+                <p><strong>Risk Score:</strong> <span class="score" id="riskScore"></span></p>
+            </div>
+            
+            <div class="section">
+                <h3>👥 Age-Based Recommendations</h3>
+                <div id="recommendations"></div>
+            </div>
+            
+            <div class="section">
+                <h3>💡 Explanation</h3>
+                <p id="explanation"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function analyzeContent() {
+            const url = document.getElementById('urlInput').value.trim();
+            const btn = document.getElementById('analyzeBtn');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const results = document.getElementById('results');
+            
+            if (!url) {
+                showError('Please enter a URL');
+                return;
+            }
+            
+            btn.disabled = true;
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            results.style.display = 'none';
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+                
+                displayResults(data);
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                btn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+        
+        function displayResults(data) {
+            document.getElementById('contentTitle').textContent = data.content.title;
+            document.getElementById('contentType').textContent = data.content.type;
+            document.getElementById('primaryCategory').textContent = data.classification.primary_category;
+            document.getElementById('riskScore').textContent = data.classification.risk_score;
+            document.getElementById('explanation').textContent = data.explanation;
+            
+            const recsDiv = document.getElementById('recommendations');
+            recsDiv.innerHTML = '';
+            
+            for (const [ageGroup, rec] of Object.entries(data.recommendations)) {
+                const div = document.createElement('div');
+                div.className = `recommendation ${rec.action}`;
+                div.innerHTML = `
+                    <strong>${ageGroup.charAt(0).toUpperCase() + ageGroup.slice(1)}:</strong> 
+                    ${rec.action.toUpperCase()} - ${rec.reason}
+                `;
+                recsDiv.appendChild(div);
+            }
+            
+            document.getElementById('results').style.display = 'block';
+        }
+        
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = 'Error: ' + message;
+            error.style.display = 'block';
+        }
+        
+        document.getElementById('urlInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') analyzeContent();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+@startuml Kids_Safety_Sequence_Diagram
+
+' Academic Style Sequence Diagram
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam sequenceMessageAlign center
+
+title Figure 3: Processing Workflow and Component Interaction
+
+actor Researcher as R
+participant "Analysis Script" as AS
+participant "Content\nExtractor" as CE
+participant "toxic-bert\nClassifier" as BERT
+participant "Age-Based\nClassifier" as AC
+database "CSV Report" as CSV
+
+== Initialization Phase ==
+
+R -> AS: Execute analysis\n(n videos)
+activate AS
+
+AS -> BERT: Load model
+activate BERT
+BERT --> AS: Model ready\n(θ ∈ ℝ¹¹⁰ᴹ)
+note right: ~2-3 seconds\n~500MB
+
+== Processing Phase (for each video vᵢ) ==
+
+loop for i = 1 to n
+    
+    AS -> CE: Extract content(vᵢ)
+    activate CE
+    CE -> CE: Concatenate fields\ntᵢ = title ⊕ desc ⊕ transcript
+    CE -> CE: Truncate to 512 tokens
+    CE --> AS: Text tᵢ
+    deactivate CE
+    
+    AS -> BERT: classify(tᵢ)
+    BERT -> BERT: Tokenize: τ(tᵢ) → xᵢ
+    BERT -> BERT: Inference: f(xᵢ; θ) → sᵢ
+    BERT -> BERT: Aggregate: Rᵢ = max(sᵢ)
+    BERT --> AS: Risk score Rᵢ,\nScores sᵢ,\nCategory cᵢ
+    note right: ~0.15 seconds\nper video
+    
+    AS -> AC: Apply age rules(Rᵢ)
+    activate AC
+    
+    loop for k = 1 to 3 (age groups)
+        AC -> AC: Compare Rᵢ with Tₖ
+        AC -> AC: δᵢₖ = (Rᵢ ≥ Tₖ) ?\n"Not Allowed" : "Allowed"
+    end
+    
+    AC --> AS: Decisions {δᵢ₁, δᵢ₂, δᵢ₃}
+    deactivate AC
+    
+    AS -> AS: Store result\n(vᵢ, aₖ, Rᵢ, δᵢₖ, cᵢ)
+    
+end
+
+deactivate BERT
+
+== Output Phase ==
+
+AS -> CSV: Write results
+activate CSV
+CSV --> AS: Report saved\n(n × 3 records)
+deactivate CSV
+
+AS --> R: Analysis complete\nReport: kids_age_based_report.csv
+deactivate AS
+
+== Summary Statistics ==
+
+note over R, CSV
+  **Processing Summary:**
+  • Total videos processed: n
+  • Total records generated: 3n
+  • Average processing time: 0.15s × n
+  • Output format: CSV (long format)
+  
+  **Decision Distribution:**
+  For age group aₖ:
+  • Allowed: |{vᵢ : δᵢₖ = "Allowed"}|
+  • Not Allowed: |{vᵢ : δᵢₖ = "Not Allowed"}|
+end note
+
+@enduml

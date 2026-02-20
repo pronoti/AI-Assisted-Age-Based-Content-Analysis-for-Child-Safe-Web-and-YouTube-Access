@@ -1,0 +1,56 @@
+@startuml Kids_Safety_Academic_Architecture
+
+' --- Configuration ---
+skinparam backgroundColor #white
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam packageStyle rectangle
+
+' --- Layout ---
+header "Research Methodology: Content Moderation Pipeline"
+title   AI-Assisted Age-Based Content Analysis for Child-Safe Web
+
+
+' --- Tiers ---
+node "Tier 1: Data Acquisition" as T1 #F8F9FA {
+    artifact "Input Dataset" as DS
+    cloud "External API videos" as YT
+}
+
+node "Tier 2: Cognitive Processing" as T2 #FFF9C4 {
+    rectangle "L1: Feature Extraction" as L1 {
+        component "Text Preprocessing\n(≤512 tokens)" as Prep
+    }
+
+    rectangle "L2: Neural Inference" as L2 {
+        component "toxic-bert\n(110M Params)" as BERT #FFCDD2
+    }
+
+    rectangle "L3: Heuristic Logic" as L3 {
+        component "Age-Specific\nThresholding (Tⱼ)" as Logic
+    }
+}
+
+node "Tier 3: Audit & Reporting" as T3 #E8F5E9 {
+    file "Safety Report\n(CSV Format)" as Report
+}
+
+' --- Connectivity ---
+DS --> Prep : "Metadata / Transcripts"
+YT ..> Prep : "Metadata"
+Prep -> BERT : "Tokenized Input" [cite: 3]
+BERT -> Logic : "Risk Scores (Rᵢ ∈ [0,1])"
+Logic -> Report : "Final Classification" [cite: 3]
+
+' --- Notation & Benchmarks ---
+legend bottom right
+    |= Logic & Performance Metrics |
+    | **Decision Rule:** Rₘₐₓ ≥ Tⱼ → Not Allowed  |
+    | **Thresholds:** T₁=0.2 (2-5y), T₂=0.3 (6-8y), T₃=0.4 (9-12y)  |
+    | **Throughput:** 6-7 videos/s [cite: 4] |
+    | **Accuracy:** 95% (Early Childhood) | 100% (Pre-Teen) [cite: 4] |
+endlegend
+
+@enduml

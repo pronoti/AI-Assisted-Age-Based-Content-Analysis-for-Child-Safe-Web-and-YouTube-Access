@@ -1,0 +1,163 @@
+@startuml Kids_Safety_Content_Analyzer_Architecture
+
+!define RECTANGLE class
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+' Title
+title Kids Safety Content Analyzer - System Architecture\n(AI-Powered Age-Appropriate Video Classification System)
+
+' Legend
+legend top left
+  |= Symbol |= Description |
+  | <back:#E8F4F8>   </back> | Data Layer |
+  | <back:#FFF4E6>   </back> | Processing Layer |
+  | <back:#E8F5E9>   </back> | Output Layer |
+  | <back:#F3E5F5>   </back> | External Services |
+endlegend
+
+' ==================== DATA INPUT LAYER ====================
+package "Data Input Layer" #E8F4F8 {
+  
+  database "Harmful.xlsx" as excel {
+    + video_id
+    + title
+    + description
+    + transcript
+    + harm_category
+  }
+  
+  cloud "YouTube Data API v3" as youtube #F3E5F5 {
+    + videos().list()
+    + Quota: 10K units/day
+  }
+}
+
+' ==================== PROCESSING LAYER ====================
+package "Processing Layer" #FFF4E6 {
+  
+  ' Content Extraction Module
+  component "Content Extraction Module" as extraction {
+    [ContentExtractor]
+    note right
+      • Reads video metadata
+      • Combines text fields
+      • Preprocessing (512 tokens)
+    end note
+  }
+  
+  ' AI Classification Module
+  package "AI Classification Module" as ai_module {
+    component "toxic-bert Model" as bert #FFEBEE {
+      **Pre-trained BERT**
+      --
+      Architecture: Transformer
+      Parameters: 110M
+      Input: Text (max 512 tokens)
+      Output: 6 category scores
+    }
+    
+    component "Classification Engine" as classifier {
+      [ContentClassifier]
+      --
+      Categories:
+      • toxic
+      • obscene
+      • insult
+      • threat
+      • identity_hate
+      • severe_toxic
+    }
+  }
+  
+  ' Age-Based Decision Module
+  component "Age-Based Decision Module" as age_decision {
+    [AgeClassifier]
+    note right
+      **Thresholds:**
+      • 2-5 years: ≥0.2
+      • 6-8 years: ≥0.3
+      • 9-12 years: ≥0.4
+      --
+      **Output:**
+      Allowed / Not Allowed
+    end note
+  }
+}
+
+' ==================== OUTPUT LAYER ====================
+package "Output Layer" #E8F5E9 {
+  
+  component "Report Generator" as report_gen {
+    [ReportGenerator]
+    --
+    Format: CSV
+    Structure: Long format
+    Records: N videos × 3 ages
+  }
+  
+  file "kids_age_based_report.csv" as csv_output {
+    video_id | title | age_group
+    risk_score | prediction
+    primary_category
+  }
+}
+
+' ==================== EXTERNAL SERVICES ====================
+cloud "OpenAI API" as openai #F3E5F5 {
+  GPT-3.5/4
+  (Optional)
+  Explanations
+}
+
+' ==================== DATA FLOW CONNECTIONS ====================
+
+' Input to Processing
+excel -down-> extraction : "Read data"
+youtube -down-> extraction : "Fetch metadata\n(optional)"
+
+' Processing Flow
+extraction -down-> classifier : "Text data"
+classifier -right-> bert : "Inference"
+bert -left-> classifier : "Scores [0-1]"
+classifier -down-> age_decision : "Risk scores +\nPrimary category"
+
+' Processing to Output
+age_decision -down-> report_gen : "Age-specific\npredictions"
+report_gen -down-> csv_output : "Generate CSV"
+
+' Optional Services
+classifier ..> openai : "Enhanced\nexplanations\n(optional)"
+
+' ==================== ANNOTATIONS ====================
+
+note bottom of bert
+  **Model Details:**
+  Source: Hugging Face (unitary/toxic-bert)
+  Size: ~500MB
+  Inference: ~0.15s per video
+  Throughput: 6-7 videos/second
+end note
+
+note bottom of csv_output
+  **Output Format:**
+  One row per video-age combination
+  Enables easy filtering and analysis
+  Compatible with Excel/Pandas
+end note
+
+' ==================== SYSTEM METRICS ====================
+
+note right of "Processing Layer"
+  **Performance Metrics:**
+  • Model Load Time: 2-3s
+  • Processing Time: 0.15s/video
+  • Memory Usage: ~2GB
+  • Accuracy: 95%+ for age 2-8
+  • Accuracy: 100% for age 9-12
+end note
+
+@enduml

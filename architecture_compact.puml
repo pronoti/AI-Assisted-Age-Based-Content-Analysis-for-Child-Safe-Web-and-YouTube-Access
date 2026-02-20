@@ -1,0 +1,70 @@
+@startuml Kids_Safety_Architecture_Compact
+
+' IEEE/ACM Conference Paper Style - Compact Version
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 10
+skinparam componentStyle rectangle
+skinparam ArrowThickness 2
+
+title Figure 1: System Architecture of AI-Powered Kids Safety Content Analyzer
+
+' ==================== THREE-TIER ARCHITECTURE ====================
+
+rectangle "**Input Tier**" #E3F2FD {
+  storage "Video Dataset\n(Harmful.xlsx)" as DS
+  cloud "YouTube API\n(Optional)" as YT
+}
+
+rectangle "**Processing Tier**" #FFF3E0 {
+  
+  rectangle "Content Extraction" as CE {
+    component "Text\nPreprocessing" as TP
+  }
+  
+  rectangle "AI Classification" as AC {
+    component "toxic-bert\n(BERT-based)" as BERT #FFCDD2
+    note bottom of BERT
+      110M params
+      6 categories
+    end note
+  }
+  
+  rectangle "Age-Based Rules" as AR {
+    component "Threshold\nClassifier" as TC
+    note bottom of TC
+      T₁=0.2 (2-5y)
+      T₂=0.3 (6-8y)
+      T₃=0.4 (9-12y)
+    end note
+  }
+}
+
+rectangle "**Output Tier**" #E8F5E9 {
+  file "CSV Report\n(N×3 records)" as CSV
+}
+
+' ==================== DATA FLOW ====================
+
+DS -down-> CE : "video_id, title,\ndescription,\ntranscript"
+YT .down.> CE : "metadata"
+
+CE -down-> AC : "text\n(≤512 tokens)"
+AC -down-> AR : "risk scores\nR ∈ [0,1]"
+AR -down-> CSV : "predictions\n{Allowed, Not Allowed}"
+
+' ==================== LEGEND ====================
+
+legend bottom right
+  **Notation:**
+  Rᵢ: Risk score for category i
+  Tⱼ: Threshold for age group j
+  Decision: Rₘₐₓ ≥ Tⱼ → Not Allowed
+  |= Metric |= Value |
+  | Throughput | 6-7 videos/s |
+  | Accuracy (2-8y) | 95% |
+  | Accuracy (9-12y) | 100% |
+endlegend
+
+@enduml
