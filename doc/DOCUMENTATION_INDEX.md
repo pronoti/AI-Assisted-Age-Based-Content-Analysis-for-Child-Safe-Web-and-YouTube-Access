@@ -10,22 +10,23 @@ This document provides an index to all project documentation files.
 
 **New to the project?** Start here:
 1. Read [README.md](README.md) - Project overview and setup
-2. Review [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) - Understand the system
-3. Check [AGE_BASED_REPORT_README.md](AGE_BASED_REPORT_README.md) - Learn about reports
+2. Review [SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md) - Understand the system
+3. Check [KIDS_AGE_BASED_REPORT_README.md](report/KIDS_AGE_BASED_REPORT_README.md) - Learn about reports
+4. Check [KIDS_SAFETY_REPORT_README.md](report/KIDS_SAFETY_REPORT_README.md) - Learn about reports
 
 ---
 
 ## 📖 Documentation Files
 
 ### 1. Project Overview
-- **[README.md](README.md)**
+- **[README.md](../README.md)**
   - Project description and features
   - Setup instructions
   - Usage guide
   - Classification categories and age rules
 
 ### 2. System Architecture
-- **[SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md)** ⭐ **COMPREHENSIVE**
+- **[SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md)** ⭐ **COMPREHENSIVE**
   - Complete system architecture (13 sections)
   - Component details and data flow
   - Technology stack
@@ -34,19 +35,19 @@ This document provides an index to all project documentation files.
   - Performance metrics
   - Future enhancements
 
-- **[ARCHITECTURE_DIAGRAM.md](ARCHITECTURE_DIAGRAM.md)**
+- **[ARCHITECTURE_DIAGRAM.md](architecture/ARCHITECTURE_DIAGRAM.md)**
   - Visual architecture diagrams
   - Component interaction flows
   - Technology stack visualization
   - Data flow diagrams
 
 ### 3. Report Documentation
-- **[KIDS_SAFETY_REPORT_README.md](KIDS_SAFETY_REPORT_README.md)**
+- **[KIDS_SAFETY_REPORT_README.md](report/KIDS_SAFETY_REPORT_README.md)**
   - Wide format report documentation
   - One row per video
   - All age groups in columns
 
-- **[AGE_BASED_REPORT_README.md](AGE_BASED_REPORT_README.md)** ⭐ **RECOMMENDED**
+- **[AGE_BASED_REPORT_README.md](report/KIDS_AGE_BASED_REPORT_README.md)** ⭐ **RECOMMENDED**
   - Long format report documentation
   - One row per video-age combination
   - Easy filtering and analysis
@@ -188,9 +189,9 @@ KIDS_AGE_GROUPS = {
 ## 📞 Support & Resources
 
 ### Documentation Files
-- System Architecture: [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md)
-- Architecture Diagrams: [ARCHITECTURE_DIAGRAM.md](ARCHITECTURE_DIAGRAM.md)
-- Report Guide: [AGE_BASED_REPORT_README.md](AGE_BASED_REPORT_README.md)
+- System Architecture: [SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md)
+- Architecture Diagrams: [ARCHITECTURE_DIAGRAM.md](architecture/ARCHITECTURE_DIAGRAM.md)
+- Report Guide: [AGE_BASED_REPORT_README.md](report/KIDS_AGE_BASED_REPORT_README.md)
 
 ### External Resources
 - toxic-bert Model: https://huggingface.co/unitary/toxic-bert
@@ -229,20 +230,20 @@ python app.py
 
 **For Developers:**
 1. Start with [README.md](README.md)
-2. Review [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md)
-3. Study [ARCHITECTURE_DIAGRAM.md](ARCHITECTURE_DIAGRAM.md)
+2. Review [SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md)
+3. Study [ARCHITECTURE_DIAGRAM.md](architecture/ARCHITECTURE_DIAGRAM.md)
 4. Explore source code (classifier.py, etc.)
 
 **For Analysts:**
-1. Read [AGE_BASED_REPORT_README.md](AGE_BASED_REPORT_README.md)
+1. Read [AGE_BASED_REPORT_README.md](report/KIDS_AGE_BASED_REPORT_README.md)
 2. Open `kids_age_based_report.csv` in Excel
 3. Practice filtering and pivot tables
-4. Review [KIDS_SAFETY_REPORT_README.md](KIDS_SAFETY_REPORT_README.md)
+4. Review [KIDS_SAFETY_REPORT_README.md](report/KIDS_SAFETY_REPORT_README.md)
 
 **For Stakeholders:**
-1. Review [README.md](README.md) - Overview
+1. Review [README.md](../README.md) - Overview
 2. Check results in CSV reports
-3. Read architecture summary in [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md)
+3. Read architecture summary in [SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md)
 
 ---
 
