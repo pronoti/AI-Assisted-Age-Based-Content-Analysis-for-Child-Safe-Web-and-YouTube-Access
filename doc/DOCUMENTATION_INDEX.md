@@ -12,14 +12,14 @@ This document provides an index to all project documentation files.
 1. Read [README.md](README.md) - Project overview and setup
 2. Review [SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md) - Understand the system
 3. Check [KIDS_AGE_BASED_REPORT_README.md](report/KIDS_AGE_BASED_REPORT_README.md) - Learn about reports
-4. 3. Check [KIDS_SAFETY_REPORT_README.md](report/KIDS_SAFETY_REPORT_README.md) - Learn about reports
+4. Check [KIDS_SAFETY_REPORT_README.md](report/KIDS_SAFETY_REPORT_README.md) - Learn about reports
 
 ---
 
 ## 📖 Documentation Files
 
 ### 1. Project Overview
-- **[README.md](README.md)**
+- **[README.md](../README.md)**
   - Project description and features
   - Setup instructions
   - Usage guide
@@ -241,7 +241,7 @@ python app.py
 4. Review [KIDS_SAFETY_REPORT_README.md](report/KIDS_SAFETY_REPORT_README.md)
 
 **For Stakeholders:**
-1. Review [README.md](README.md) - Overview
+1. Review [README.md](../README.md) - Overview
 2. Check results in CSV reports
 3. Read architecture summary in [SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md)
 
